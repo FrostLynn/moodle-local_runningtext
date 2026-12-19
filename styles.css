@@ -1,0 +1,264 @@
+/* Running Text Banner (local_runningtext) */
+
+:root {
+    --local-runningtext-height: 36px;
+}
+
+.local-runningtext {
+    position: relative;
+    z-index: 1035;
+    width: 100%;
+    height: var(--local-runningtext-height);
+    min-height: var(--local-runningtext-height);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    background-color: var(--local-runningtext-bg, #c8102e);
+    color: var(--local-runningtext-color, #ffffff);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.local-runningtext[hidden] {
+    display: none !important;
+}
+
+.local-runningtext__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 1.25rem,
+        #000 calc(100% - 1.25rem),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 1.25rem,
+        #000 calc(100% - 1.25rem),
+        transparent 100%
+    );
+}
+
+.local-runningtext__group {
+    flex: 0 0 auto;
+    min-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-inline-end: 3rem;
+    box-sizing: border-box;
+    white-space: nowrap;
+    will-change: transform;
+    animation: local-runningtext-scroll var(--local-runningtext-speed, 25s) linear infinite;
+}
+
+body.dir-rtl .local-runningtext__group {
+    animation-name: local-runningtext-scroll-rtl;
+}
+
+.local-runningtext__item {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.local-runningtext__segment {
+    display: inline-block;
+}
+
+.local-runningtext__sep {
+    display: inline-block;
+    margin-inline: 0.9rem;
+    opacity: 0.78;
+}
+
+.local-runningtext__link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.local-runningtext__link:hover,
+.local-runningtext__link:focus-visible {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.local-runningtext__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.local-runningtext--pause-hover:hover .local-runningtext__group,
+.local-runningtext--pause-hover:focus-within .local-runningtext__group {
+    animation-play-state: paused;
+}
+
+.local-runningtext__dismiss {
+    flex: 0 0 auto;
+    height: 100%;
+    min-width: 36px;
+    padding: 0 0.625rem;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.local-runningtext__dismiss:hover,
+.local-runningtext__dismiss:focus-visible {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.16);
+}
+
+.local-runningtext__dismiss:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+@keyframes local-runningtext-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-100%, 0, 0);
+    }
+}
+
+@keyframes local-runningtext-scroll-rtl {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+/* Theme Boost / Classic / fixed-top navbar compatibility (zero overlap, zero layout shift) */
+body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+body:has(.local-runningtext:not([hidden])) .navbar.fixed-top,
+body:has(.local-runningtext:not([hidden])) .rui-topbar.fixed-top {
+    top: var(--local-runningtext-height);
+}
+
+body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) #page.drawers {
+    margin-top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height));
+}
+
+@media (min-width: 768px) {
+    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-toggles .drawer-toggler {
+        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height) + 1rem);
+    }
+}
+
+@media (min-width: 992px) {
+    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-left,
+    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-right {
+        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height));
+        height: calc(100vh - var(--navbar-height, 60px) - var(--local-runningtext-height));
+    }
+}
+
+/* Theme Alpha5 stock mobile fixed topbar compatibility (when .ahm-topbar is not active) */
+@media (max-width: 991.98px) {
+    body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)):has(.rui-mobile-topbar) .local-runningtext {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1051;
+    }
+
+    body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)) .rui-mobile-topbar {
+        top: calc(var(--local-runningtext-height) + 8px);
+    }
+
+    body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)):has(.rui-mobile-topbar) #page {
+        padding-top: var(--local-runningtext-height);
+    }
+}
+
+@media (max-width: 575.98px) {
+    :root {
+        --local-runningtext-height: 34px;
+    }
+
+    .local-runningtext {
+        font-size: 0.8125rem;
+    }
+}
+
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .local-runningtext {
+        height: auto;
+    }
+
+    .local-runningtext__viewport {
+        -webkit-mask-image: none;
+        mask-image: none;
+        justify-content: center;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .local-runningtext__viewport::-webkit-scrollbar {
+        display: none;
+    }
+
+    .local-runningtext__group {
+        animation: none;
+        min-width: 0;
+        padding: 0.45rem 0.75rem;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .local-runningtext__group[aria-hidden="true"],
+    .local-runningtext__sep--loop {
+        display: none;
+    }
+
+    .local-runningtext__item {
+        display: inline;
+    }
+
+    /* Keep fixed height when pinned above a fixed-top navbar to avoid overlap */
+    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext {
+        height: var(--local-runningtext-height);
+    }
+
+    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext__group {
+        padding: 0 0.75rem;
+        white-space: nowrap;
+    }
+}
+
+@media print {
+    .local-runningtext {
+        display: none !important;
+    }
+}
