@@ -96,11 +96,19 @@ if ($hassiteconfig) {
             1
         ));
 
-        $settings->add(new admin_setting_configcheckbox(
-            'local_runningtext/showonlogin',
-            get_string('setting_showonlogin', 'local_runningtext'),
-            get_string('setting_showonlogin_desc', 'local_runningtext'),
-            1
+        $settings->add(new admin_setting_configselect(
+            'local_runningtext/displayscope',
+            get_string('setting_displayscope', 'local_runningtext'),
+            get_string('setting_displayscope_desc', 'local_runningtext'),
+            \local_runningtext\banner::DEFAULT_SCOPE,
+            [
+                \local_runningtext\banner::SCOPE_ALL => get_string('setting_displayscope_all', 'local_runningtext'),
+                \local_runningtext\banner::SCOPE_LOGIN => get_string('setting_displayscope_login', 'local_runningtext'),
+                \local_runningtext\banner::SCOPE_AUTHENTICATED => get_string(
+                    'setting_displayscope_authenticated',
+                    'local_runningtext'
+                ),
+            ]
         ));
 
         $settings->add(new admin_setting_configcheckbox(

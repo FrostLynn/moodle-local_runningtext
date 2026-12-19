@@ -53,8 +53,11 @@ $string['setting_speed_desc'] = 'Time in seconds for one complete scroll cycle (
 $string['setting_pauseonhover'] = 'Pause on hover';
 $string['setting_pauseonhover_desc'] = 'Pause the scrolling animation when the user hovers over or focuses the banner.';
 
-$string['setting_showonlogin'] = 'Show on login and guest pages';
-$string['setting_showonlogin_desc'] = 'Also display the banner on the login page and to unauthenticated or guest visitors.';
+$string['setting_displayscope'] = 'Display scope';
+$string['setting_displayscope_desc'] = 'Choose which pages display the running text banner.';
+$string['setting_displayscope_all'] = 'All pages (login and after login)';
+$string['setting_displayscope_login'] = 'Login page only';
+$string['setting_displayscope_authenticated'] = 'After login only (exclude login page)';
 
 $string['setting_dismissible'] = 'Allow users to dismiss';
 $string['setting_dismissible_desc'] = 'Show a close button so users can hide the current announcement for the remainder of their browser session.';

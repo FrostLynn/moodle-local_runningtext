@@ -44,6 +44,18 @@ class banner {
     /** @var int Maximum allowed scroll duration in seconds. */
     public const MAX_SPEED = 120;
 
+    /** @var string Display banner on all pages (login and authenticated). */
+    public const SCOPE_ALL = 'all';
+
+    /** @var string Display banner on the login page only. */
+    public const SCOPE_LOGIN = 'login';
+
+    /** @var string Display banner only after login (excluding login and guest pages). */
+    public const SCOPE_AUTHENTICATED = 'authenticated';
+
+    /** @var string Default display scope. */
+    public const DEFAULT_SCOPE = self::SCOPE_ALL;
+
     /** @var string[] Page layouts where the banner must never appear. */
     public const EXCLUDED_LAYOUTS = [
         'embedded',
@@ -134,7 +146,6 @@ class banner {
         );
 
         $dismisshtml = '';
-        $scripthtml = '';
         $bannerattrs = [
             'id' => 'local-runningtext-banner',
             'class' => implode(' ', $classes),
@@ -158,9 +169,9 @@ class banner {
                 'aria-label' => $dismisslabel,
                 'title' => $dismisslabel,
             ]);
-
-            $scripthtml = self::build_dismiss_script();
         }
+
+        $scripthtml = self::build_init_script($dismissible);
 
         return html_writer::tag('div', $viewport . $dismisshtml, $bannerattrs) . $scripthtml;
     }
@@ -172,28 +183,92 @@ class banner {
      * @return bool
      */
     public static function should_display(\stdClass $config): bool {
-        global $PAGE;
-
         if (empty($config->enabled)) {
             return false;
         }
 
-        $pagelayout = (isset($PAGE) && isset($PAGE->pagelayout)) ? (string)$PAGE->pagelayout : '';
+        $pagelayout = self::get_page_property('pagelayout');
         if ($pagelayout !== '' && in_array($pagelayout, self::EXCLUDED_LAYOUTS, true)) {
             return false;
         }
 
-        $showonlogin = !isset($config->showonlogin) || !empty($config->showonlogin);
-        if (!$showonlogin) {
-            if ($pagelayout === 'login') {
+        $scope = self::resolve_display_scope($config);
+        $islogin = self::is_login_page();
+
+        if ($scope === self::SCOPE_LOGIN) {
+            return $islogin;
+        }
+
+        if ($scope === self::SCOPE_AUTHENTICATED) {
+            if ($islogin) {
                 return false;
             }
-            if (!isloggedin() || isguestuser()) {
-                return false;
-            }
+            return isloggedin() && !isguestuser();
         }
 
         return true;
+    }
+
+    /**
+     * Resolve the configured display scope with backward compatibility for legacy `showonlogin`.
+     *
+     * @param \stdClass $config Plugin configuration object.
+     * @return string One of SCOPE_ALL, SCOPE_LOGIN, or SCOPE_AUTHENTICATED.
+     */
+    public static function resolve_display_scope(\stdClass $config): string {
+        $allowed = [self::SCOPE_ALL, self::SCOPE_LOGIN, self::SCOPE_AUTHENTICATED];
+        if (isset($config->displayscope) && in_array((string)$config->displayscope, $allowed, true)) {
+            return (string)$config->displayscope;
+        }
+
+        // Backward compatibility with v1.0.0 `showonlogin` setting before DB upgrade.
+        if (isset($config->showonlogin) && empty($config->showonlogin)) {
+            return self::SCOPE_AUTHENTICATED;
+        }
+
+        return self::DEFAULT_SCOPE;
+    }
+
+    /**
+     * Check whether the current Moodle page is a login page.
+     *
+     * @return bool
+     */
+    protected static function is_login_page(): bool {
+        if (self::get_page_property('pagelayout') === 'login') {
+            return true;
+        }
+
+        if (self::get_page_property('pagetype') === 'login-index') {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Safely read a Moodle $PAGE property, including magic __get properties on moodle_page.
+     *
+     * @param string $name Property name (e.g. 'pagelayout', 'pagetype').
+     * @return string
+     */
+    protected static function get_page_property(string $name): string {
+        global $PAGE;
+
+        if (!isset($PAGE) || !is_object($PAGE)) {
+            return '';
+        }
+
+        if (!property_exists($PAGE, $name) && !method_exists($PAGE, '__get')) {
+            return '';
+        }
+
+        try {
+            $value = $PAGE->$name;
+            return is_scalar($value) ? (string)$value : '';
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     /**
@@ -384,22 +459,36 @@ class banner {
     }
 
     /**
-     * Build the minimal inline script for per-session dismissal via sessionStorage.
+     * Build the minimal synchronous inline script that toggles the active root/body
+     * layout-offset class and, when enabled, handles per-session dismissal via sessionStorage.
      *
-     * Runs synchronously right after the banner element so a previously dismissed
-     * banner is hidden before first paint without layout shift.
+     * Runs immediately after the banner element so fixed-banner offsets and prior
+     * dismissal state apply before first paint without layout shift.
      *
+     * @param bool $dismissible Whether dismissal controls are enabled.
      * @return string
      */
-    protected static function build_dismiss_script(): string {
+    protected static function build_init_script(bool $dismissible): string {
+        if (!$dismissible) {
+            return '<script>(function(){' .
+                'var d=document.documentElement,bd=document.body,cls="local-runningtext-active";' .
+                'if(d){d.classList.add(cls);}' .
+                'if(bd){bd.classList.add(cls);}' .
+                '})();</script>';
+        }
+
         return '<script>(function(){' .
             'var b=document.getElementById("local-runningtext-banner");' .
             'if(!b){return;}' .
+            'var d=document.documentElement,bd=document.body,cls="local-runningtext-active";' .
+            'var set=function(on){if(d){d.classList.toggle(cls,on);}if(bd){bd.classList.toggle(cls,on);}};' .
             'var k="local_runningtext_dismissed",t=b.getAttribute("data-dismiss-token")||"1";' .
-            'try{if(window.sessionStorage&&sessionStorage.getItem(k)===t){b.hidden=true;return;}}catch(e){}' .
+            'try{if(window.sessionStorage&&sessionStorage.getItem(k)===t){b.hidden=true;set(false);return;}}catch(e){}' .
+            'set(true);' .
             'var c=b.querySelector(".local-runningtext__dismiss");' .
             'if(c){c.addEventListener("click",function(){' .
             'b.hidden=true;' .
+            'set(false);' .
             'try{if(window.sessionStorage){sessionStorage.setItem(k,t);}}catch(e){}' .
             '});}' .
             '})();</script>';

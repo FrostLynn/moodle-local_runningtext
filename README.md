@@ -12,7 +12,8 @@ Kompatibel dengan **Moodle 4.4+ dan Moodle 5.x** (teruji kompatibilitas hook API
 - **Tautan opsional**: Teks banner dapat diarahkan ke URL `http://`, `https://`, atau path relatif `/...`.
 - **Aman dari XSS & CSS Injection**: Semua output teks di-escape, URL divalidasi ketat, dan warna divalidasi dalam format hex sebelum masuk ke CSS variable inline.
 - **Ramah Aksesibilitas**: Menghormati `prefers-reduced-motion: reduce`, mendukung RTL, fokus keyboard, dan label ARIA.
-- **Tanpa Layout Shift / Overlap**: Otomatis menyesuaikan posisi dengan navbar tetap Moodle (`theme_boost` `.navbar.fixed-top`, `theme_alpha5` `.ahm-topbar` & `.rui-mobile-topbar`) serta tidak muncul pada halaman `embedded`, `popup`, `print`, `redirect`, `maintenance`, `frametop`, `secure`, maupun request AJAX/CLI/WS.
+- **Fixed / Sticky di Atas Viewport**: Banner tetap terlihat di bagian paling atas layar saat halaman di-scroll (`position: fixed`), dengan offset otomatis via CSS custom property (`--local-runningtext-height` / `--local-runningtext-offset`) dan class `local-runningtext-active` pada `html`/`body` sehingga tidak menutupi navbar (`theme_boost` `.navbar.fixed-top`, `theme_alpha5` `.ahm-topbar` / `.rui-topbar-wrapper` / `.rui-mobile-topbar`) maupun konten halaman login & mobile. Saat banner ditutup (dismiss), offset otomatis kembali ke `0`.
+- **Cakupan Halaman Fleksibel**: Admin dapat memilih tampilan banner untuk **Semua halaman**, **Halaman login saja**, atau **Setelah login saja** — serta otomatis tidak muncul pada halaman `embedded`, `popup`, `print`, `redirect`, `maintenance`, `frametop`, `secure`, maupun request AJAX/CLI/WS.
 - **Tombol Tutup Opsional**: Pengguna dapat menutup pengumuman per sesi browser (`sessionStorage`) tanpa merusak tampilan jika diaktifkan oleh admin.
 - **Dukungan Bahasa**: Tersedia dalam Bahasa Inggris (`en`) dan Bahasa Indonesia (`id`).
 
@@ -59,7 +60,7 @@ Buka **Site administration → Plugins → Local plugins → Running Text Banner
 | `textcolor` | `#ffffff` | Warna teks banner (colour picker / hex). |
 | `speed` | `25` | Durasi satu putaran animasi scroll dalam detik (`5`–`120`). |
 | `pauseonhover` | `1` (Aktif) | Menjeda animasi saat kursor berada di atas banner atau saat fokus keyboard aktif. |
-| `showonlogin` | `1` (Aktif) | Menampilkan banner juga di halaman login dan untuk pengunjung/guest. |
+| `displayscope` | `all` | Cakupan tampilan halaman: `all` (semua halaman: login & setelah login), `login` (halaman login saja), atau `authenticated` (setelah login saja, bukan halaman login). |
 | `dismissible` | `0` (Nonaktif) | Menampilkan tombol tutup (`×`) yang menyimpan status tutup per sesi browser di `sessionStorage`. |
 
 ## Lisensi

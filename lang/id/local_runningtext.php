@@ -53,8 +53,11 @@ $string['setting_speed_desc'] = 'Durasi animasi untuk satu putaran penuh dalam d
 $string['setting_pauseonhover'] = 'Jeda saat kursor di atas banner';
 $string['setting_pauseonhover_desc'] = 'Hentikan sementara animasi saat kursor diarahkan ke banner atau elemen di dalamnya mendapat fokus.';
 
-$string['setting_showonlogin'] = 'Tampilkan di halaman login & tamu';
-$string['setting_showonlogin_desc'] = 'Tampilkan juga banner di halaman login serta bagi pengunjung yang belum masuk atau pengguna tamu.';
+$string['setting_displayscope'] = 'Cakupan tampilan halaman';
+$string['setting_displayscope_desc'] = 'Pilih di halaman mana banner teks berjalan akan ditampilkan.';
+$string['setting_displayscope_all'] = 'Semua halaman (halaman login & setelah login)';
+$string['setting_displayscope_login'] = 'Halaman login saja';
+$string['setting_displayscope_authenticated'] = 'Setelah login saja (bukan halaman login)';
 
 $string['setting_dismissible'] = 'Izinkan pengguna menutup banner';
 $string['setting_dismissible_desc'] = 'Tampilkan tombol tutup agar pengguna dapat menyembunyikan pengumuman untuk sesi browser saat ini.';

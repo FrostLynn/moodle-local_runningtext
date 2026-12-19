@@ -2,11 +2,21 @@
 
 :root {
     --local-runningtext-height: 36px;
+    --local-runningtext-offset: 0px;
+}
+
+html.local-runningtext-active,
+html:has(.local-runningtext:not([hidden])) {
+    --local-runningtext-offset: var(--local-runningtext-height);
+    scroll-padding-top: var(--local-runningtext-offset);
 }
 
 .local-runningtext {
-    position: relative;
-    z-index: 1035;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1051;
     width: 100%;
     height: var(--local-runningtext-height);
     min-height: var(--local-runningtext-height);
@@ -151,53 +161,108 @@ body.dir-rtl .local-runningtext__group {
     }
 }
 
-/* Theme Boost / Classic / fixed-top navbar compatibility (zero overlap, zero layout shift) */
-body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+/* =========================================================
+   Fixed-banner layout offsets (zero overlap across themes)
+   ========================================================= */
+
+/* Reserve top space in document flow so content & login pages start below the fixed banner */
+html.local-runningtext-active > body,
+body.local-runningtext-active,
+body:has(.local-runningtext:not([hidden])) {
+    padding-top: var(--local-runningtext-offset);
 }
 
+/* Theme Alpha5 + local_ahm sticky topbar & sticky side panels */
+html.local-runningtext-active .ahm-topbar,
+body.local-runningtext-active .ahm-topbar,
+body:has(.local-runningtext:not([hidden])) .ahm-topbar {
+    top: var(--local-runningtext-offset);
+}
+
+html.local-runningtext-active body:has(.ahm-topbar) #page-wrapper,
+body.local-runningtext-active:has(.ahm-topbar) #page-wrapper,
+body:has(.local-runningtext:not([hidden])):has(.ahm-topbar) #page-wrapper {
+    min-height: calc(100vh - var(--local-runningtext-offset)) !important;
+    min-height: calc(100dvh - var(--local-runningtext-offset)) !important;
+}
+
+html.local-runningtext-active .ahm-ui .admin-enroll-summary,
+body.local-runningtext-active .ahm-ui .admin-enroll-summary,
+body:has(.local-runningtext:not([hidden])) .ahm-ui .admin-enroll-summary {
+    top: calc(150px + var(--local-runningtext-offset));
+}
+
+/* Theme Alpha5 + local_ahm split-screen login & floating language switcher */
+html.local-runningtext-active .ahm-login,
+html.local-runningtext-active .ahm-login-layout,
+body.local-runningtext-active .ahm-login,
+body.local-runningtext-active .ahm-login-layout,
+body:has(.local-runningtext:not([hidden])) .ahm-login,
+body:has(.local-runningtext:not([hidden])) .ahm-login-layout {
+    min-height: calc(100vh - var(--local-runningtext-offset));
+    min-height: calc(100dvh - var(--local-runningtext-offset));
+}
+
+@media (min-width: 801px) {
+    html.local-runningtext-active .ahm-login-art,
+    body.local-runningtext-active .ahm-login-art,
+    body:has(.local-runningtext:not([hidden])) .ahm-login-art {
+        min-height: calc(100vh - var(--local-runningtext-offset));
+        min-height: calc(100dvh - var(--local-runningtext-offset));
+    }
+}
+
+html.local-runningtext-active .rui-login-lang-wrapper,
+body.local-runningtext-active .rui-login-lang-wrapper,
+body:has(.local-runningtext:not([hidden])) .rui-login-lang-wrapper {
+    top: calc(18px + var(--local-runningtext-offset)) !important;
+}
+
+/* Moodle core toast notifications & Boost / Classic fixed-top navbars */
+html.local-runningtext-active .toast-wrapper.fixed-top,
+body.local-runningtext-active .toast-wrapper.fixed-top,
+body:has(.local-runningtext:not([hidden])) .toast-wrapper.fixed-top,
+html.local-runningtext-active .navbar.fixed-top,
+body.local-runningtext-active .navbar.fixed-top,
 body:has(.local-runningtext:not([hidden])) .navbar.fixed-top,
+html.local-runningtext-active .rui-topbar.fixed-top,
+body.local-runningtext-active .rui-topbar.fixed-top,
 body:has(.local-runningtext:not([hidden])) .rui-topbar.fixed-top {
-    top: var(--local-runningtext-height);
-}
-
-body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) #page.drawers {
-    margin-top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height));
+    top: var(--local-runningtext-offset);
 }
 
 @media (min-width: 768px) {
+    html.local-runningtext-active body:has(.navbar.fixed-top) .drawer-toggles .drawer-toggler,
+    body.local-runningtext-active:has(.navbar.fixed-top) .drawer-toggles .drawer-toggler,
     body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-toggles .drawer-toggler {
-        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height) + 1rem);
+        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-offset) + 1rem);
     }
 }
 
 @media (min-width: 992px) {
+    html.local-runningtext-active body:has(.navbar.fixed-top) .drawer-left,
+    html.local-runningtext-active body:has(.navbar.fixed-top) .drawer-right,
+    body.local-runningtext-active:has(.navbar.fixed-top) .drawer-left,
+    body.local-runningtext-active:has(.navbar.fixed-top) .drawer-right,
     body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-left,
     body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .drawer-right {
-        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-height));
-        height: calc(100vh - var(--navbar-height, 60px) - var(--local-runningtext-height));
+        top: calc(var(--navbar-height, 60px) + var(--local-runningtext-offset));
+        height: calc(100vh - var(--navbar-height, 60px) - var(--local-runningtext-offset));
     }
 }
 
-/* Theme Alpha5 stock mobile fixed topbar compatibility (when .ahm-topbar is not active) */
+/* Stock Theme Alpha5 fixed topbar (when .ahm-topbar is not active) */
+html.local-runningtext-active body:not(:has(.ahm-topbar)) .rui-topbar-wrapper,
+body.local-runningtext-active:not(:has(.ahm-topbar)) .rui-topbar-wrapper,
+body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)) .rui-topbar-wrapper {
+    top: calc(7px + var(--local-runningtext-offset));
+}
+
 @media (max-width: 991.98px) {
-    body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)):has(.rui-mobile-topbar) .local-runningtext {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1051;
-    }
-
+    html.local-runningtext-active body:not(:has(.ahm-topbar)) .rui-mobile-topbar,
+    body.local-runningtext-active:not(:has(.ahm-topbar)) .rui-mobile-topbar,
     body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)) .rui-mobile-topbar {
-        top: calc(var(--local-runningtext-height) + 8px);
-    }
-
-    body:has(.local-runningtext:not([hidden])):not(:has(.ahm-topbar)):has(.rui-mobile-topbar) #page {
-        padding-top: var(--local-runningtext-height);
+        top: calc(8px + var(--local-runningtext-offset));
     }
 }
 
@@ -211,16 +276,16 @@ body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) #page.drawers 
     }
 }
 
-/* Respect user preference for reduced motion */
+/* Respect user preference for reduced motion while keeping fixed height to prevent overlap */
 @media (prefers-reduced-motion: reduce) {
     .local-runningtext {
-        height: auto;
+        height: var(--local-runningtext-height);
     }
 
     .local-runningtext__viewport {
         -webkit-mask-image: none;
         mask-image: none;
-        justify-content: center;
+        justify-content: flex-start;
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -232,8 +297,9 @@ body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) #page.drawers 
     .local-runningtext__group {
         animation: none;
         min-width: 0;
-        padding: 0.45rem 0.75rem;
-        white-space: normal;
+        margin-inline: auto;
+        padding: 0 0.75rem;
+        white-space: nowrap;
         text-align: center;
     }
 
@@ -245,19 +311,21 @@ body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) #page.drawers 
     .local-runningtext__item {
         display: inline;
     }
-
-    /* Keep fixed height when pinned above a fixed-top navbar to avoid overlap */
-    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext {
-        height: var(--local-runningtext-height);
-    }
-
-    body:has(.local-runningtext:not([hidden])):has(.navbar.fixed-top) .local-runningtext__group {
-        padding: 0 0.75rem;
-        white-space: nowrap;
-    }
 }
 
 @media print {
+    :root,
+    html.local-runningtext-active,
+    html:has(.local-runningtext:not([hidden])) {
+        --local-runningtext-offset: 0px;
+    }
+
+    html.local-runningtext-active > body,
+    body.local-runningtext-active,
+    body:has(.local-runningtext:not([hidden])) {
+        padding-top: 0;
+    }
+
     .local-runningtext {
         display: none !important;
     }
